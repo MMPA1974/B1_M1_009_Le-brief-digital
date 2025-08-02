@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>B1_M1_009_Le brief digital</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #111827;
+            color: #d1d5db;
+        }
+        /* New Color Palette: Indigo, Blue, Cyan */
+        .brand-indigo { color: #6366f1; }
+        .brand-blue { color: #3b82f6; }
+        .brand-cyan { color: #06b6d4; }
+        .brand-sky { color: #0ea5e9; }
+        .brand-violet { color: #8b5cf6; }
+        
+        .bg-brand-indigo { background-color: #6366f1; }
+        .bg-brand-blue { background-color: #3b82f6; }
+        .bg-brand-cyan { background-color: #06b6d4; }
+
+        .chart-container { position: relative; width: 100%; max-width: 600px; margin-left: auto; margin-right: auto; height: 300px; max-height: 400px; }
+        @media (min-width: 768px) { .chart-container { height: 350px; } }
+        
+        .quiz-option:hover { background-color: #374151; }
+        .tab-button { padding: 0.75rem 1.5rem; border-radius: 0.5rem; font-weight: 600; cursor: pointer; transition: all 0.3s ease; border: 2px solid transparent; }
+        .tab-button.active { background-color: #6366f1; color: #ffffff; border-color: #6366f1; }
+        .tab-button:not(.active) { background-color: #1f2937; color: #d1d5db; border-color: #4b5563; }
+        
+        .course-content h3 { font-size: 1.875rem; font-weight: 700; color: #3b82f6; margin-top: 2rem; margin-bottom: 1rem; padding-bottom: 0.5rem; border-bottom: 2px solid #4b5563; }
+        .course-content h4 { font-size: 1.5rem; font-weight: 600; color: #06b6d4; margin-top: 1.5rem; margin-bottom: 0.75rem; }
+        .course-content p { margin-bottom: 1rem; line-height: 1.75; }
+        .course-content ul { list-style: none; padding-left: 1rem; margin-bottom: 1rem; }
+        .course-content li { margin-bottom: 0.75rem; position: relative; padding-left: 1.5rem; }
+        .course-content li::before { content: '✓'; position: absolute; left: 0; color: #6366f1; font-weight: bold; }
+        
+        .reflection-box { background-color: #1f2937; padding: 1rem; margin-top: 1.5rem; border-radius: 0.25rem; border-left: 4px solid #0ea5e9; }
+        .reflection-box p { margin: 0; }
+        
+        #fireworks-container { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 9999; overflow: hidden; }
+        .firework { position: absolute; width: 5px; height: 5px; border-radius: 50%; opacity: 0; animation: firework-animation 3s forwards; }
+        @keyframes firework-animation { 0% { transform: translateY(100vh) scale(1); opacity: 1; } 100% { transform: translateY(-10vh) scale(0); opacity: 0; } }
+        
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.7); display: flex; justify-content: center; align-items: center; z-index: 1000; opacity: 0; pointer-events: none; transition: opacity 0.3s ease; }
+        .modal-overlay.visible { opacity: 1; pointer-events: auto; }
+        .modal-content { background-color: #1f2937; padding: 2rem; border-radius: 1rem; max-width: 90%; width: 500px; position: relative; transform: scale(0.95); transition: transform 0.3s ease; }
+        .modal-overlay.visible .modal-content { transform: scale(1); }
+        .modal-close { position: absolute; top: 1rem; right: 1rem; cursor: pointer; font-size: 1.5rem; line-height: 1; }
+    </style>
+</head>
+<body class="text-gray-300">
+    <div id="fireworks-container"></div>
+    <div id="modal-overlay" class="modal-overlay">
+        <div id="modal-content" class="modal-content">
+            <span id="modal-close" class="modal-close">&times;</span>
+            <div id="modal-body"></div>
+        </div>
+    </div>
+
+    <div class="container mx-auto p-4 md:p-8">
+        <header class="text-center mb-16">
+            <h1 class="text-4xl md:text-5xl font-black brand-indigo mb-4">
+                <span class="block text-2xl font-semibold text-gray-400">B1_M1_009</span>
+                <span class="block mt-1 text-4xl">Le brief digital</span>
+            </h1>
+            <p class="text-lg md:text-xl text-gray-400 max-w-3xl mx-auto">Un outil interactif pour maîtriser la feuille de route de tout projet digital.</p>
+        </header>
+
+        <div class="flex flex-wrap justify-center gap-4 mb-12">
+            <button id="tab-course" class="tab-button active">Documentation</button>
+            <button id="tab-infographic" class="tab-button">L'Infographie Interactive</button>
+            <button id="tab-casestudy" class="tab-button">Étude de Cas : Un Mauvais Brief</button>
+            <button id="tab-glossary" class="tab-button">📚 Glossaire</button>
+        </div>
+
+        <main>
+            <div id="course-content" class="course-content bg-gray-800 rounded-2xl shadow-lg p-6 md:p-10"></div>
+            <div id="casestudy-content" class="hidden course-content bg-gray-800 rounded-2xl shadow-lg p-6 md:p-10"></div>
+            <div id="glossary-content" class="hidden course-content bg-gray-800 rounded-2xl shadow-lg p-6 md:p-10"></div>
+            <div id="infographic-content" class="hidden space-y-16">
+                
+                <section id="pourquoi" class="bg-gray-800 rounded-2xl shadow-lg p-6 md:p-10">
+                    <h2 class="text-3xl font-bold brand-blue mb-8 text-center">1. Pourquoi un Brief est-il Indispensable ?</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 text-center">
+                        <div class="bg-gray-900 p-6 rounded-xl"><p class="text-4xl mb-3">🤝</p><h3 class="font-bold text-lg text-indigo-400">Contrat de Confiance</h3><p class="text-sm text-gray-400 mt-1">Met noir sur blanc les attentes et les engagements.</p></div>
+                        <div class="bg-gray-900 p-6 rounded-xl"><p class="text-4xl mb-3">⏳</p><h3 class="font-bold text-lg text-blue-400">Gain de Temps & d'Argent</h3><p class="text-sm text-gray-400 mt-1">Évite les allers-retours et les erreurs coûteuses.</p></div>
+                        <div class="bg-gray-900 p-6 rounded-xl"><p class="text-4xl mb-3">🧭</p><h3 class="font-bold text-lg text-cyan-400">Outil d'Alignement</h3><p class="text-sm text-gray-400 mt-1">Assure que tout le monde partage la même vision.</p></div>
+                        <div class="bg-gray-900 p-6 rounded-xl"><p class="text-4xl mb-3">💡</p><h3 class="font-bold text-lg text-sky-400">Stimulant Créatif</h3><p class="text-sm text-gray-400 mt-1">Pose un cadre clair pour guider la créativité.</p></div>
+                    </div>
+                </section>
+
+                <section id="anatomie" class="bg-gray-800 rounded-2xl shadow-lg p-6 md:p-10">
+                    <h2 class="text-3xl font-bold brand-cyan mb-8 text-center">2. L'Anatomie d'un Brief Parfait</h2>
+                    <p class="text-center text-gray-400 mb-8 max-w-2xl mx-auto">Un brief efficace doit être complet et répondre à 8 questions essentielles.</p>
+                    <div class="chart-container h-96"><canvas id="briefChart"></canvas></div>
+                </section>
+
+                <section id="conseils" class="bg-gray-800 rounded-2xl shadow-lg p-6 md:p-10">
+                    <h2 class="text-3xl font-bold brand-sky mb-8 text-center">3. Conseils pour une Rédaction Efficace</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-4xl mx-auto">
+                        <div class="bg-gray-900 p-6 rounded-xl flex items-center"><p class="text-4xl mr-4">✍️</p><div><h3 class="font-bold text-lg text-indigo-400">Clair et Concis</h3><p class="text-sm text-gray-400 mt-1">Évitez le jargon. Allez droit au but.</p></div></div>
+                        <div class="bg-gray-900 p-6 rounded-xl flex items-center"><p class="text-4xl mr-4">🌟</p><div><h3 class="font-bold text-lg text-blue-400">Inspirant, pas Directif</h3><p class="text-sm text-gray-400 mt-1">Donnez le "pourquoi" et le "quoi", pas le "comment".</p></div></div>
+                        <div class="bg-gray-900 p-6 rounded-xl flex items-center"><p class="text-4xl mr-4">💬</p><div><h3 class="font-bold text-lg text-cyan-400">Honnête et Transparent</h3><p class="text-sm text-gray-400 mt-1">Mentionnez les difficultés et les échecs passés.</p></div></div>
+                        <div class="bg-gray-900 p-6 rounded-xl flex items-center"><p class="text-4xl mr-4">🤝</p><div><h3 class="font-bold text-lg text-sky-400">Collaboratif</h3><p class="text-sm text-gray-400 mt-1">Discutez-en avec l'équipe qui réalisera le projet.</p></div></div>
+                    </div>
+                </section>
+
+                <section id="quiz" class="bg-gray-800 rounded-2xl shadow-lg p-6 md:p-10">
+                    <h2 class="text-3xl font-bold brand-indigo mb-8 text-center">Testez vos connaissances</h2>
+                    <div id="quiz-container" class="max-w-2xl mx-auto bg-gray-900 p-8 rounded-xl">
+                        <div id="question-container"><p id="question-text" class="text-xl font-semibold mb-6"></p><div id="options-container" class="space-y-4"></div></div>
+                        <div id="feedback-container" class="mt-6 text-center"><p id="feedback-text" class="text-lg"></p><p id="timer-text" class="text-red-400 font-bold text-2xl mt-2"></p></div>
+                        <div id="completion-container" class="hidden text-center"><p class="text-8xl">🥇</p><p class="text-2xl font-bold text-indigo-400 mt-4">Félicitations ! Quiz terminé avec succès !</p><p class="mt-2 text-gray-400">Vous êtes prêt à rédiger des briefs efficaces.</p></div>
+                    </div>
+                </section>
+            </div>
+        </main>
+
+        <footer class="text-center mt-16 border-t border-gray-700 pt-8">
+            <p class="font-bold brand-indigo text-xl">La Première Étape vers le Succès</p>
+            <p class="text-gray-400 max-w-2xl mx-auto mt-2">Un brief clair est le meilleur investissement pour garantir une collaboration fluide et un projet réussi.</p>
+        </footer>
+    </div>
+
+    <script>
+        const courseHTML = `
+            <h3>🎼 Introduction : La partition du chef d'orchestre</h3>
+            <p>Le <strong>brief digital</strong> est le document fondateur de tout projet. Il formalise la demande du client (l'annonceur) à destination de ceux qui vont la réaliser (l'agence, l'équipe interne). C'est la feuille de route qui garantit que tout le monde partage une vision commune.</p>
+            <h3>🧭 Partie 1 : Pourquoi un brief est-il indispensable ?</h3>
+            <ul>
+                <li><strong>C'est un contrat de confiance :</strong> Il met noir sur blanc les attentes et les engagements.</li>
+                <li><strong>C'est un gain de temps et d'argent :</strong> Il évite les allers-retours et les malentendus.</li>
+                <li><strong>C'est un outil d'alignement :</strong> Il assure que le client et le prestataire sont sur la même longueur d'onde.</li>
+                <li><strong>C'est un stimulant pour la créativité :</strong> Il pose un cadre clair qui guide l'inspiration.</li>
+            </ul>
+            <div class="reflection-box"><p class="font-bold text-sky-300 mb-2">🤔 À vous de jouer !</p><p class="text-sm text-gray-300">Pensez à un projet (personnel ou professionnel) qui a mal tourné. Un brief plus clair aurait-il pu l'éviter ?</p></div>
+            <h3>🧬 Partie 2 : L'anatomie d'un brief parfait</h3>
+            <p>Un brief efficace doit répondre à 8 questions essentielles :</p>
+            <ol>
+                <li><strong>1. Contexte :</strong> Qui est l'entreprise et pourquoi ce projet maintenant ?</li>
+                <li><strong>2. Objectifs :</strong> Que cherche-t-on à accomplir ? (Utiliser la méthode SMART).</li>
+                <li><strong>3. Cibles :</strong> À qui parle-t-on ? (Décrire les personas).</li>
+                <li><strong>4. Message clé :</strong> Quelle est LA chose que l'on veut que la cible retienne ?</li>
+                <li><strong>5. Concurrence :</strong> Qui sont les concurrents et que font-ils ?</li>
+                <li><strong>6. Livrables attendus :</strong> Concrètement, qu'est-ce qui doit être produit ? (Site, bannières, etc.).</li>
+                <li><strong>7. Contraintes :</strong> Budget, délai, contraintes techniques ou légales.</li>
+                <li><strong>8. Indicateurs de Succès (KPIs) :</strong> Comment saura-t-on que le projet est un succès ?</li>
+            </ol>
+            <h3>✍️ Partie 3 : Quelques conseils pour bien rédiger</h3>
+            <ul>
+                <li><strong>Soyez clair et concis :</strong> Évitez le jargon.</li>
+                <li><strong>Soyez inspirant, pas directif :</strong> Donnez le "pourquoi" et le "quoi", mais laissez les experts définir le "comment".</li>
+                <li><strong>Soyez honnête et transparent :</strong> Mentionnez les difficultés ou les échecs passés.</li>
+                <li><strong>Faites-le en collaboration :</strong> Discutez-en avec l'équipe qui va réaliser le projet.</li>
+            </ul>
+            <div class="reflection-box"><p class="font-bold text-sky-300 mb-2">🤔 À vous de jouer !</p><p class="text-sm text-gray-300">Si vous deviez briefer une agence pour créer un logo pour une nouvelle marque de café bio, quel serait votre message clé ?</p></div>
+        `;
+        const caseStudyHTML = `
+            <h3>🏭 Étude de Cas : Le Brief (trop) Bref</h3>
+            <p>Imaginons une startup, "VertuFood", qui vend des snacks bio. Elle envoie un brief à une agence de design pour la refonte de son site e-commerce.</p>
+            <h4>Le Mauvais Brief (ce qu'a envoyé VertuFood)</h4>
+            <p><em>"Bonjour,<br>Nous voulons refaire notre site. Il doit être plus moderne et plus joli. Notre cible, ce sont les gens qui mangent sainement. Budget : à discuter. Délai : le plus vite possible. Merci."</em></p>
+            <h4>Pourquoi c'est un mauvais brief ?</h4>
+            <ul>
+                <li><strong>Contexte :</strong> Inexistant. Pourquoi une refonte ? Le site actuel ne convertit pas ? L'image est démodée ?</li>
+                <li><strong>Objectifs :</strong> "Moderne" et "joli" sont subjectifs, pas SMART. Quels sont les objectifs business ? Augmenter les ventes de 20% ? Réduire le taux d'abandon de panier ?</li>
+                <li><strong>Cibles :</strong> "Les gens qui mangent sainement" est beaucoup trop vague. Des jeunes sportifs ? Des mères de famille ? Des seniors ?</li>
+                <li><strong>Message clé :</strong> Absent. Quelle est la promesse de VertuFood ? Le goût ? Le bio ? La praticité ?</li>
+                <li><strong>Livrables :</strong> "Refaire le site" ne veut rien dire. Combien de pages ? Quelles fonctionnalités (blog, avis clients, programme de fidélité) ?</li>
+                <li><strong>Contraintes :</strong> "Budget à discuter" et "le plus vite possible" sont des signaux d'alarme. Ils montrent un manque de préparation.</li>
+            </ul>
+            <h4>Les Conséquences</h4>
+            <p>L'agence a dû passer des heures en appels et emails pour obtenir les informations manquantes (temps facturé). Les premières maquettes étaient hors-sujet car basées sur des suppositions. Le projet a pris du retard et a dépassé le budget initial. Le résultat final, bien que "joli", n'a pas atteint les objectifs business car ils n'avaient jamais été clairement définis.</p>
+            <h4>Conclusion du Cas</h4>
+            <p>Ce cas illustre qu'un brief incomplet est la recette parfaite pour un projet raté. Le temps investi au départ pour rédiger un brief complet et précis est toujours du temps gagné (et de l'argent économisé) par la suite.</p>
+        `;
+        const glossaryHTML = `
+            <h3 class="brand-blue !mt-0">📚 Glossaire</h3>
+            <h4>Brief</h4><p>Document synthétique formalisant la demande d'un client (annonceur) à un prestataire (agence, freelance...).</p>
+            <h4>Annonceur</h4><p>L'entreprise ou l'organisation qui commande le projet.</p>
+            <h4>Objectifs SMART</h4><p>Méthode pour définir des objectifs : Spécifiques, Mesurables, Atteignables, Réalistes, Temporellement définis.</p>
+            <h4>Persona</h4><p>Personnage fictif représentant un segment de clientèle cible.</p>
+            <h4>Livrables</h4><p>Les éléments concrets qui doivent être produits et livrés à la fin du projet (ex: un site web, des bannières publicitaires).</p>
+            <h4>KPI (Key Performance Indicator)</h4><p>Indicateur clé de performance utilisé pour mesurer l'atteinte des objectifs (ex: taux de conversion, nombre de vues).</p>
+            <h4>Charte Graphique</h4><p>Document qui définit l'ensemble des règles d'utilisation des éléments graphiques d'une marque (logo, couleurs, typographies).</p>
+        `;
+
+        document.getElementById('course-content').innerHTML = courseHTML;
+        document.getElementById('casestudy-content').innerHTML = caseStudyHTML;
+        document.getElementById('glossary-content').innerHTML = glossaryHTML;
+
+        const tabs = [
+            { btn: document.getElementById('tab-course'), content: document.getElementById('course-content') },
+            { btn: document.getElementById('tab-infographic'), content: document.getElementById('infographic-content') },
+            { btn: document.getElementById('tab-casestudy'), content: document.getElementById('casestudy-content') },
+            { btn: document.getElementById('tab-glossary'), content: document.getElementById('glossary-content') }
+        ];
+
+        tabs.forEach(tab => {
+            tab.btn.addEventListener('click', () => {
+                tabs.forEach(t => {
+                    t.content.classList.add('hidden');
+                    t.btn.classList.remove('active');
+                });
+                tab.content.classList.remove('hidden');
+                tab.btn.classList.add('active');
+            });
+        });
+
+        const modalOverlay = document.getElementById('modal-overlay');
+        const modalBody = document.getElementById('modal-body');
+        const modalClose = document.getElementById('modal-close');
+        
+        function showPillarInfo(title, emoji, text) {
+            modalBody.innerHTML = `<div class="text-center"><p class="text-5xl mb-4">${emoji}</p><h3 class="text-2xl font-bold brand-indigo mb-4">${title}</h3><p class="text-gray-300">${text}</p></div>`;
+            modalOverlay.classList.add('visible');
+        }
+        
+        modalOverlay.addEventListener('click', (e) => { if (e.target === modalOverlay) { modalOverlay.classList.remove('visible'); } });
+        modalClose.addEventListener('click', () => { modalOverlay.classList.remove('visible'); });
+
+        const quizData = [
+            { question: "Quel est le rôle principal d'un brief digital ?", options: ["Remplacer le contrat", "Guider la créativité sans la brider", "Formaliser la demande et aligner les équipes", "Détailler les aspects techniques du code"], correctAnswer: 2 },
+            { question: "Que signifie le 'M' dans l'acronyme SMART ?", options: ["Moderne", "Marketing", "Mesurable", "Motivant"], correctAnswer: 2 },
+            { question: "La section 'Livrables attendus' doit contenir...", options: ["Des idées vagues", "La liste concrète de ce qui doit être produit", "Le nom des membres de l'équipe", "Le budget détaillé"], correctAnswer: 1 },
+            { question: "Un bon brief doit être...", options: ["Directif et très précis sur le 'comment'", "Le plus court possible, même si incomplet", "Clair, concis et inspirant", "Rédigé uniquement par le client"], correctAnswer: 2 },
+            { question: "Les KPIs servent à...", options: ["Définir la cible", "Mesurer le succès du projet", "Lister les concurrents", "Choisir les couleurs"], correctAnswer: 1 },
+            { question: "Dans l'étude de cas, pourquoi le brief de 'VertuFood' était-il mauvais ?", options: ["Il était trop long et détaillé", "Il manquait d'objectifs clairs et de contraintes précises", "Il a été envoyé par email", "Il ne parlait pas du logo"], correctAnswer: 1 },
+            { question: "Qui est l' 'annonceur' ?", options: ["L'agence qui réalise le projet", "Le chef de projet", "L'entreprise qui commande le projet", "L'utilisateur final"], correctAnswer: 2 }
+        ];
+
+        let currentQuestionIndex = 0;
+        let timerInterval;
+        let isBlocked = false;
+
+        const questionTextEl = document.getElementById('question-text');
+        const optionsContainerEl = document.getElementById('options-container');
+        const feedbackTextEl = document.getElementById('feedback-text');
+        const timerTextEl = document.getElementById('timer-text');
+        const questionContainerEl = document.getElementById('question-container');
+        const completionContainerEl = document.getElementById('completion-container');
+
+        function startFireworks() {
+            const container = document.getElementById('fireworks-container');
+            const colors = ['#6366f1', '#3b82f6', '#06b6d4', '#0ea5e9', '#8b5cf6'];
+            for (let i = 0; i < 100; i++) {
+                const firework = document.createElement('div');
+                firework.className = 'firework';
+                firework.style.left = Math.random() * 100 + 'vw';
+                firework.style.top = Math.random() * 100 + 'vh';
+                firework.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                firework.style.animationDuration = (Math.random() * 2 + 1) + 's';
+                firework.style.animationDelay = Math.random() * 2 + 's';
+                container.appendChild(firework);
+                setTimeout(() => firework.remove(), 4000);
+            }
+        }
+
+        function renderQuestion() {
+            feedbackTextEl.textContent = '';
+            timerTextEl.textContent = '';
+            const currentQuestion = quizData[currentQuestionIndex];
+            questionTextEl.textContent = `Question ${currentQuestionIndex + 1}: ${currentQuestion.question}`;
+            optionsContainerEl.innerHTML = '';
+            currentQuestion.options.forEach((option, index) => {
+                const button = document.createElement('button');
+                button.textContent = option;
+                button.classList.add('w-full', 'text-left', 'p-4', 'rounded-lg', 'border', 'border-gray-600', 'quiz-option', 'transition-colors', 'duration-200');
+                button.onclick = () => checkAnswer(index);
+                optionsContainerEl.appendChild(button);
+            });
+        }
+
+        function checkAnswer(selectedIndex) {
+            if (isBlocked) return;
+            const currentQuestion = quizData[currentQuestionIndex];
+            if (selectedIndex === currentQuestion.correctAnswer) {
+                feedbackTextEl.textContent = 'Bonne réponse !';
+                feedbackTextEl.classList.remove('text-red-400');
+                feedbackTextEl.classList.add('text-indigo-400');
+                currentQuestionIndex++;
+                setTimeout(() => {
+                    if (currentQuestionIndex < quizData.length) {
+                        renderQuestion();
+                    } else {
+                        questionContainerEl.classList.add('hidden');
+                        completionContainerEl.classList.remove('hidden');
+                        startFireworks();
+                    }
+                }, 1000);
+            } else {
+                feedbackTextEl.textContent = 'Réponse incorrecte. Veuillez relire le document.';
+                feedbackTextEl.classList.remove('text-indigo-400');
+                feedbackTextEl.classList.add('text-red-400');
+                startTimer();
+            }
+        }
+
+        function startTimer() {
+            isBlocked = true;
+            let timeLeft = 60;
+            optionsContainerEl.querySelectorAll('button').forEach(b => b.disabled = true);
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                timerTextEl.textContent = `Veuillez patienter ${timeLeft}s...`;
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    timerTextEl.textContent = '';
+                    feedbackTextEl.textContent = 'Vous pouvez essayer à nouveau.';
+                    feedbackTextEl.classList.remove('text-red-400');
+                    feedbackTextEl.classList.add('text-gray-400');
+                    isBlocked = false;
+                    optionsContainerEl.querySelectorAll('button').forEach(b => b.disabled = false);
+                }
+            }, 1000);
+        }
+        
+        document.addEventListener('DOMContentLoaded', renderQuestion);
+
+        const chartJsTooltip = { plugins: { tooltip: { callbacks: { title: function(tooltipItems) { const item = tooltipItems[0]; let label = item.chart.data.labels[item.dataIndex]; if (Array.isArray(label)) { return label.join(" "); } return label; } } }, legend: { labels: { color: '#d1d5db', font: { family: 'Inter' } } } } };
+        
+        const briefData = {
+            labels: ['Contexte', 'Objectifs', 'Cibles', 'Message', 'Concurrence', 'Livrables', 'Contraintes', 'KPIs'],
+            datasets: [{
+                label: 'Importance dans le Brief',
+                data: [10, 10, 9, 8, 7, 9, 10, 9],
+                backgroundColor: ['#6366f1', '#3b82f6', '#06b6d4', '#0ea5e9', '#8b5cf6', '#a78bfa', '#ec4899', '#fb7185'],
+            }]
+        };
+        new Chart(document.getElementById('briefChart'), { type: 'bar', data: briefData, options: { ...chartJsTooltip, maintainAspectRatio: false, indexAxis: 'y', scales: { x: { display: false, max: 10 }, y: { ticks: { color: '#d1d5db' }, grid: { display: false } } }, plugins: { legend: { display: false } } } });
+    </script>
+</body>
+</html>
